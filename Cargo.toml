@@ -1,0 +1,38 @@
+[package]
+name = "pyxora"
+version = "0.8.0"
+edition = "2021"
+license = "MIT"
+description = "Fast 2D game library for Python, powered by Rust"
+rust-version = "1.80"
+
+[features]
+default = ["gamepad", "audio"]
+# Gamepad support needs libudev headers on Linux; build with --no-default-features to omit it.
+gamepad = ["dep:gilrs"]
+# Audio needs the ALSA headers on Linux (libasound2-dev); build with --no-default-features to omit it.
+audio = ["dep:kira"]
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = "0.22"
+winit = "0.29"
+thiserror = "1"
+glutin = "0.31"
+glutin-winit = "0.4"
+raw-window-handle = "0.5"
+glow = "0.13"
+glam = "0.29"
+fontdue = "0.9"
+font8x8 = "0.3"
+gilrs = { version = "0.11", optional = true }
+# No dbus / realtime-priority features: they pull in libdbus and an MPL-2.0 crate for little gain.
+kira = { version = "0.12", default-features = false, features = ["cpal", "mp3", "ogg", "vorbis", "flac", "wav", "pcm"], optional = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
